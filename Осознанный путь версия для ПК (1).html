@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Осознанный путь · ведущий</title>
+    <!-- Google Fonts & Font Awesome -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Quicksand', sans-serif;
+        }
+        body {
+            background: linear-gradient(145deg, #f7f9fc 0%, #eef2f7 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .game-container {
+            max-width: 1400px;
+            width: 100%;
+            background: rgba(255,255,255,0.6);
+            backdrop-filter: blur(8px);
+            border-radius: 48px;
+            box-shadow: 0 20px 40px -10px rgba(0,20,30,0.2), inset 0 1px 3px rgba(255,255,255,0.9);
+            padding: 30px;
+        }
+        h1 {
+            font-weight: 700;
+            font-size: 2.4rem;
+            color: #1a3b4f;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 10px;
+        }
+        h1 i {
+            background: #4a90e2;
+            color: white;
+            padding: 15px;
+            border-radius: 50%;
+            font-size: 1.8rem;
+            box-shadow: 0 10px 15px -5px #4a90e280;
+        }
+        .top-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin-bottom: 20px;
+            background: white;
+            padding: 15px 25px;
+            border-radius: 60px;
+            box-shadow: 0 8px 12px -5px rgba(0,0,0,0.05);
+        }
+        .players-control {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+        .players-control label {
+            font-weight: 600;
+            color: #2c5a73;
+        }
+        .players-control input[type=range] {
+            width: 200px;
+            height: 8px;
+            background: #dbe4ed;
+            border-radius: 20px;
+            -webkit-appearance: none;
+        }
+        .players-control input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 24px;
+            height: 24px;
+            background: #4a90e2;
+            border-radius: 50%;
+            cursor: pointer;
+            border: 3px solid white;
+            box-shadow: 0 4px 8px #4a90e2;
+        }
+        #playerCountValue {
+            font-weight: 700;
+            background: #1a3b4f;
+            color: white;
+            padding: 8px 16px;
+            border-radius: 40px;
+            min-width: 50px;
+            text-align: center;
+        }
+        .action-buttons {
+            display: flex;
+            gap: 12px;
+        }
+        .btn {
+            border: none;
+            background: white;
+            padding: 12px 24px;
+            border-radius: 40px;
+            font-weight: 600;
+            font-size: 1rem;
+            color: #1e2f3e;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 5px 10px rgba(0,0,0,0.03), 0 0 0 1px rgba(0,0,0,0.02);
+            transition: 0.15s;
+        }
+        .btn-primary {
+            background: #4a90e2;
+            color: white;
+            box-shadow: 0 8px 16px -5px #4a90e2;
+        }
+        .btn-primary i { color: white; }
+        .btn:hover {
+            transform: scale(1.02);
+            box-shadow: 0 8px 18px -5px rgba(0,0,0,0.15);
+        }
+        .btn:active { transform: scale(0.98); }
+
+        /* Игроки */
+        .players-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        .player-card {
+            background: white;
+            border-radius: 28px;
+            padding: 16px 12px;
+            text-align: center;
+            box-shadow: 0 10px 15px -8px rgba(0,0,0,0.1);
+            transition: 0.1s;
+            border: 3px solid transparent;
+        }
+        .player-card.current {
+            border-color: #f5b042;
+            background: #fff9ec;
+            transform: scale(1.02);
+            box-shadow: 0 15px 20px -10px #f5b04280;
+        }
+        .player-name {
+            font-weight: 700;
+            font-size: 1.2rem;
+            margin-bottom: 6px;
+            color: #1a3b4f;
+        }
+        .player-score {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #2e7d5a;
+            background: #e1f2e9;
+            display: inline-block;
+            padding: 5px 20px;
+            border-radius: 60px;
+            margin: 8px 0;
+        }
+        .add-score-btn {
+            background: #d4edda;
+            border: none;
+            border-radius: 40px;
+            padding: 8px 12px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #0b5e42;
+            cursor: pointer;
+            width: 100%;
+            transition: 0.1s;
+        }
+        .add-score-btn:hover {
+            background: #b8e0c5;
+        }
+
+        /* Блок правил по секторам (вынесен наверх) */
+        .rules-section {
+            background: white;
+            border-radius: 40px;
+            padding: 20px 25px;
+            margin-bottom: 25px;
+            box-shadow: inset 0 2px 6px rgba(0,0,0,0.02), 0 8px 18px -8px rgba(0,0,0,0.1);
+        }
+        .rules-title {
+            font-size: 1.6rem;
+            font-weight: 700;
+            color: #1a3b4f;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .rules-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+            gap: 15px;
+        }
+        .rule-card {
+            background: #f2f6fc;
+            border-radius: 28px;
+            padding: 16px;
+            transition: 0.1s;
+            border-left: 6px solid;
+        }
+        .rule-card .rule-header {
+            font-weight: 700;
+            font-size: 1.2rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+        .rule-card .rule-desc {
+            font-size: 0.9rem;
+            color: #1f4a62;
+            margin-bottom: 8px;
+        }
+        .rule-card .rule-task {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: #0e3b4a;
+            background: rgba(74,144,226,0.1);
+            padding: 6px 10px;
+            border-radius: 30px;
+        }
+
+        /* Основной игровой блок */
+        .game-main {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 25px;
+        }
+        .sector-area {
+            flex: 2;
+            min-width: 300px;
+            background: white;
+            border-radius: 48px;
+            padding: 30px;
+            box-shadow: inset 0 2px 8px rgba(0,0,0,0.02), 0 15px 25px -12px rgba(0,0,0,0.1);
+        }
+        .sector-display {
+            font-size: 3rem;
+            font-weight: 700;
+            text-align: center;
+            padding: 30px 20px;
+            border-radius: 60px;
+            margin-bottom: 25px;
+            color: white;
+            text-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 20px;
+        }
+        .sector-icon {
+            font-size: 3.5rem;
+            filter: drop-shadow(2px 4px 4px rgba(0,0,0,0.1));
+        }
+        .situation-box {
+            background: #f2f6fc;
+            border-radius: 40px;
+            padding: 30px;
+            font-size: 1.5rem;
+            line-height: 1.4;
+            margin-bottom: 25px;
+            border: 2px dashed #bacddb;
+            color: #0f3448;
+            font-weight: 500;
+        }
+        .dice-controls {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        .dice-controls .btn {
+            flex: 1 0 auto;
+            justify-content: center;
+            font-size: 1.2rem;
+            padding: 16px 20px;
+        }
+
+        /* Боковая панель (упрощённая, как в первой версии) */
+        .info-area {
+            flex: 1;
+            min-width: 250px;
+            background: #ffffffcc;
+            backdrop-filter: blur(4px);
+            border-radius: 48px;
+            padding: 25px;
+            box-shadow: 0 10px 20px -10px rgba(0,0,0,0.1);
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        .info-area h3 {
+            font-weight: 700;
+            color: #1b4b5e;
+            font-size: 1.8rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .help-list {
+            list-style: none;
+        }
+        .help-list li {
+            padding: 14px 0;
+            border-bottom: 1px solid #cbdae6;
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            font-weight: 500;
+        }
+        .help-list li i {
+            font-size: 1.6rem;
+            width: 40px;
+            color: #4a90e2;
+        }
+        .footer {
+            margin-top: 30px;
+            text-align: center;
+            color: #4c6b7f;
+        }
+        .footer .copyright {
+            font-size: 0.9rem;
+            opacity: 0.7;
+            margin-top: 5px;
+        }
+    </style>
+</head>
+<body>
+<div class="game-container">
+    <h1>
+        <i class="fas fa-brain"></i> 
+        Осознанный путь · ведущий
+    </h1>
+
+    <!-- Верхняя панель управления игроками -->
+    <div class="top-bar">
+        <div class="players-control">
+            <label for="playerRange"><i class="fas fa-users"></i> Игроки:</label>
+            <input type="range" id="playerRange" min="1" max="10" value="4" step="1">
+            <span id="playerCountValue">4</span>
+        </div>
+        <div class="action-buttons">
+            <button class="btn" id="resetScoresBtn"><i class="fas fa-undo-alt"></i> Сброс счёта</button>
+            <button class="btn btn-primary" id="newGameBtn"><i class="fas fa-plus-circle"></i> Новая игра</button>
+        </div>
+    </div>
+
+    <!-- Сетка игроков -->
+    <div id="playersGrid" class="players-grid"></div>
+
+    <!-- Блок правил по секторам (вынесен вверх) -->
+    <div class="rules-section">
+        <div class="rules-title"><i class="fas fa-book-open"></i> Значения секторов</div>
+        <div class="rules-grid">
+            <div class="rule-card" style="border-left-color: #6c5ce7;">
+                <div class="rule-header"><i class="fas fa-comment-dots" style="color:#6c5ce7;"></i> Мысли</div>
+                <div class="rule-desc">Внутренний вывод, прогноз. Пример: «Это катастрофа».</div>
+                <div class="rule-task">🎯 Назови одну мысль.</div>
+            </div>
+            <div class="rule-card" style="border-left-color: #e17055;">
+                <div class="rule-header"><i class="fas fa-heart" style="color:#e17055;"></i> Чувства</div>
+                <div class="rule-desc">Эмоция одним словом. Пример: страх, злость.</div>
+                <div class="rule-task">🎯 Назови одно чувство.</div>
+            </div>
+            <div class="rule-card" style="border-left-color: #00b894;">
+                <div class="rule-header"><i class="fas fa-person-running" style="color:#00b894;"></i> Действия</div>
+                <div class="rule-desc">Реакция (видимая или внутренняя). Пример: ушёл.</div>
+                <div class="rule-task">🎯 Опиши одно действие.</div>
+            </div>
+            <div class="rule-card" style="border-left-color: #f39c12;">
+                <div class="rule-header"><i class="fas fa-scale-balanced" style="color:#f39c12;"></i> Осознанный выбор</div>
+                <div class="rule-desc">Альтернативная мысль или полезное действие.</div>
+                <div class="rule-task">🎯 Предложи здоровую альтернативу.</div>
+            </div>
+            <div class="rule-card" style="border-left-color: #d63031;">
+                <div class="rule-header"><i class="fas fa-spa" style="color:#d63031;"></i> Рефлексия</div>
+                <div class="rule-desc">Вопрос о самочувствии, выводах.</div>
+                <div class="rule-task">🎯 Ответь на вопрос ведущего.</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Основная область: сектор + ситуация + кнопки, и боковая панель с краткими инструкциями -->
+    <div class="game-main">
+        <!-- Левая/центральная часть: сектор и ситуация -->
+        <div class="sector-area">
+            <div id="sectorDisplay" class="sector-display" style="background-color: #4a90e2;">
+                <span class="sector-icon"><i class="fas fa-dice-d6"></i></span>
+                <span id="sectorName">Нажмите «Бросить»</span>
+            </div>
+            <div id="situationText" class="situation-box">
+                Здесь появится ситуация
+            </div>
+            <div class="dice-controls">
+                <button class="btn btn-primary" id="rollBtn"><i class="fas fa-dice"></i> Бросить кубик</button>
+                <button class="btn" id="nextPlayerBtn"><i class="fas fa-step-forward"></i> Следующий игрок</button>
+            </div>
+        </div>
+
+        <!-- Правая панель (как в первой версии: краткие действия) -->
+        <div class="info-area">
+            <h3><i class="fas fa-compass"></i> Как играть</h3>
+            <ul class="help-list">
+                <li><i class="fas fa-user-check"></i> Текущий игрок выделен</li>
+                <li><i class="fas fa-dice-d20"></i> «Бросить» — новый сектор+ситуация</li>
+                <li><i class="fas fa-plus-circle" style="color:#2e7d5a;"></i> Кнопка под игроком = +1 очко</li>
+                <li><i class="fas fa-forward" style="color:#f5b042;"></i> «Следующий» — ход передаётся</li>
+                <li><i class="fas fa-lightbulb"></i> Сектора описаны вверху</li>
+            </ul>
+            <div style="background: #e7f0fa; border-radius: 36px; padding: 20px;">
+                <p style="font-weight: 600; margin-bottom: 8px;"><i class="fas fa-star" style="color: #f5b042;"></i> Совет:</p>
+                <p style="font-size: 0.95rem;">За правильный ответ — 1 очко. За осознанный выбор можно дать 2 очка (нажать дважды).</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Футер с копирайтом -->
+    <div class="footer">
+        <i class="fas fa-heart" style="color: #e25a7a;"></i> Игра для тренировки осознанности
+        <div class="copyright">© narven_olgui</div>
+    </div>
+</div>
+
+<script>
+    (function() {
+        // ---------- СПИСОК СИТУАЦИЙ (50) ----------
+        const situations = [
+            "Ты узнал, что твой лучший друг обсуждал тебя за спиной.",
+            "Учительница вызвала тебя к доске, а ты не готов.",
+            "Твой парень/девушка не ответил на сообщение уже несколько часов.",
+            "Ты случайно разбил дорогую вазу в гостях у родственников.",
+            "Ты хочешь пойти на вечеринку, но родители против.",
+            "Ты получил двойку за контрольную, хотя готовился.",
+            "Твой одноклассник постоянно над тобой подшучивает.",
+            "Ты видишь, как в столовой компания одноклассников смеётся и смотрит в твою сторону.",
+            "Тебе предложили попробовать сигарету.",
+            "Твой друг занял у тебя деньги и не отдаёт уже месяц.",
+            "Ты забыл про день рождения лучшего друга.",
+            "Ты случайно удалил важный файл на компьютере.",
+            "Родители сравнивают тебя с более успешным братом/сестрой.",
+            "Ты хочешь пригласить человека погулять, но боишься отказа.",
+            "Ты узнал, что твои друзья пошли в кино без тебя.",
+            "Ты получил сообщение с оскорблением от незнакомца в соцсети.",
+            "Ты нечаянно толкнул прохожего на улице.",
+            "Ты увидел, что твой друг плачет.",
+            "Ты забыл сделать домашнее задание.",
+            "Ты потерял деньги, которые дали на обед.",
+            "Ты услышал, что твои родители ссорятся.",
+            "Ты хочешь купить дорогую вещь, но не хватает денег.",
+            "Твой лучший друг переезжает в другой город.",
+            "Ты пролил сок на чужую тетрадь.",
+            "Ты заметил, что у тебя на лице выскочил прыщ перед важным мероприятием.",
+            "Ты не можешь решить задачу по математике, хотя все уже решили.",
+            "Твоя подруга перестала с тобой общаться без объяснений.",
+            "Ты увидел, как твой парень/девушка обнимается с другим/другой.",
+            "Ты хочешь записаться в кружок, но боишься, что не примут.",
+            "Ты узнал, что твой кумир (блогер, певец) сделал что-то плохое.",
+            "Ты проспал и опоздал в школу.",
+            "Твой друг предлагает прогулять уроки.",
+            "Ты случайно услышал, как учителя говорят о тебе что-то негативное.",
+            "Ты выиграл в конкурсе, но думаешь, что это случайность.",
+            "Ты не знаешь, какую профессию выбрать, а все уже определились.",
+            "Ты поругался с родителями из-за беспорядка в комнате.",
+            "Ты увидел, что в соцсетях твои фото лайкает человек, который тебе нравится.",
+            "Ты сломал телефон, который тебе подарили.",
+            "Ты не хочешь идти на физкультуру, потому что забыл форму.",
+            "Твой друг рассказывает тебе секрет, который ты не должен никому говорить.",
+            "Ты обнаружил, что кто-то заходит в твой аккаунт без разрешения.",
+            "Ты не можешь уснуть из-за мыслей о завтрашнем экзамене.",
+            "Ты увидел, как кто-то обижает младшего школьника.",
+            "Ты хочешь признаться в чувствах, но страшно.",
+            "Твои родители не пускают тебя гулять, пока не уберешься.",
+            "Ты случайно лайкнул старую фотографию человека, с которым не общаешься.",
+            "Ты забыл поздравить бабушку с праздником.",
+            "Ты получил пятёрку за сочинение, которое списал.",
+            "Ты чувствуешь, что друг тобой пользуется.",
+            "Ты решил начать заниматься спортом, но лень."
+        ];
+
+        // ---------- СЕКТОРА ----------
+        const sectors = [
+            { name: 'Мысли', icon: 'fa-solid fa-comment-dots', color: '#6c5ce7' },
+            { name: 'Чувства', icon: 'fa-solid fa-heart', color: '#e17055' },
+            { name: 'Действия', icon: 'fa-solid fa-person-running', color: '#00b894' },
+            { name: 'Осознанный выбор', icon: 'fa-solid fa-scale-balanced', color: '#f39c12' },
+            { name: 'Рефлексия', icon: 'fa-solid fa-spa', color: '#d63031' }
+        ];
+
+        // ---------- СОСТОЯНИЕ ----------
+        let players = [];
+        let currentPlayerIndex = 0;
+        let currentSector = sectors[0];
+        let currentSituation = situations[0];
+
+        // DOM элементы
+        const playersGrid = document.getElementById('playersGrid');
+        const sectorDisplay = document.getElementById('sectorDisplay');
+        const sectorNameSpan = document.getElementById('sectorName');
+        const situationBox = document.getElementById('situationText');
+        const playerRange = document.getElementById('playerRange');
+        const playerCountValue = document.getElementById('playerCountValue');
+        const rollBtn = document.getElementById('rollBtn');
+        const nextPlayerBtn = document.getElementById('nextPlayerBtn');
+        const resetScoresBtn = document.getElementById('resetScoresBtn');
+        const newGameBtn = document.getElementById('newGameBtn');
+
+        // ---------- ИНИЦИАЛИЗАЦИЯ ----------
+        function initPlayers(count) {
+            players = [];
+            for (let i = 0; i < count; i++) {
+                players.push({ name: `Игрок ${i+1}`, score: 0 });
+            }
+            currentPlayerIndex = 0;
+            renderPlayers();
+        }
+
+        function renderPlayers() {
+            let html = '';
+            players.forEach((p, idx) => {
+                const isCurrent = (idx === currentPlayerIndex);
+                html += `
+                    <div class="player-card ${isCurrent ? 'current' : ''}" data-index="${idx}">
+                        <div class="player-name">${p.name}</div>
+                        <div class="player-score" id="score-${idx}">${p.score}</div>
+                        <button class="add-score-btn" data-player="${idx}"><i class="fas fa-plus"></i> +1 очко</button>
+                    </div>
+                `;
+            });
+            playersGrid.innerHTML = html;
+
+            document.querySelectorAll('.add-score-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const playerIdx = btn.getAttribute('data-player');
+                    if (playerIdx !== null) addScoreToPlayer(parseInt(playerIdx));
+                });
+            });
+        }
+
+        function updatePlayerScoreInDOM(index) {
+            const scoreSpan = document.getElementById(`score-${index}`);
+            if (scoreSpan) scoreSpan.textContent = players[index].score;
+        }
+
+        function addScoreToPlayer(index) {
+            if (index >= 0 && index < players.length) {
+                players[index].score += 1;
+                updatePlayerScoreInDOM(index);
+            }
+        }
+
+        function highlightCurrentPlayer() {
+            document.querySelectorAll('.player-card').forEach((card, idx) => {
+                if (idx === currentPlayerIndex) {
+                    card.classList.add('current');
+                } else {
+                    card.classList.remove('current');
+                }
+            });
+        }
+
+        function randomSector() {
+            return sectors[Math.floor(Math.random() * sectors.length)];
+        }
+
+        function randomSituation() {
+            return situations[Math.floor(Math.random() * situations.length)];
+        }
+
+        function updateSectorAndSituationDisplay() {
+            sectorDisplay.style.backgroundColor = currentSector.color;
+            sectorNameSpan.textContent = currentSector.name;
+            const iconElem = sectorDisplay.querySelector('.sector-icon i');
+            if (iconElem) {
+                iconElem.className = `fas ${currentSector.icon}`;
+            } else {
+                sectorDisplay.querySelector('.sector-icon').innerHTML = `<i class="fas ${currentSector.icon}"></i>`;
+            }
+            situationBox.textContent = currentSituation;
+        }
+
+        function rollDice() {
+            currentSector = randomSector();
+            currentSituation = randomSituation();
+            updateSectorAndSituationDisplay();
+        }
+
+        function nextPlayer() {
+            if (players.length === 0) return;
+            currentPlayerIndex = (currentPlayerIndex + 1) % players.length;
+            highlightCurrentPlayer();
+        }
+
+        function resetScores() {
+            players.forEach(p => p.score = 0);
+            players.forEach((_, idx) => updatePlayerScoreInDOM(idx));
+        }
+
+        function newGame() {
+            const count = parseInt(playerRange.value, 10);
+            initPlayers(count);
+            currentPlayerIndex = 0;
+            currentSector = sectors[0];
+            currentSituation = situations[0];
+            updateSectorAndSituationDisplay();
+            highlightCurrentPlayer();
+        }
+
+        // ---------- СЛУШАТЕЛИ ----------
+        playerRange.addEventListener('input', function() {
+            playerCountValue.textContent = this.value;
+        });
+
+        playerRange.addEventListener('change', function() {
+            const count = parseInt(this.value, 10);
+            initPlayers(count);
+            currentPlayerIndex = 0;
+            highlightCurrentPlayer();
+        });
+
+        rollBtn.addEventListener('click', function() {
+            rollDice();
+        });
+
+        nextPlayerBtn.addEventListener('click', function() {
+            nextPlayer();
+        });
+
+        resetScoresBtn.addEventListener('click', function() {
+            resetScores();
+        });
+
+        newGameBtn.addEventListener('click', function() {
+            newGame();
+        });
+
+        // ---------- ЗАПУСК ----------
+        (function start() {
+            const startCount = parseInt(playerRange.value, 10);
+            initPlayers(startCount);
+            currentSector = sectors[0];
+            currentSituation = situations[0];
+            updateSectorAndSituationDisplay();
+            highlightCurrentPlayer();
+        })();
+
+    })();
+</script>
+</body>
+</html>
